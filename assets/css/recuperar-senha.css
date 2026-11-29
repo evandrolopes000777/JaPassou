@@ -1,0 +1,307 @@
+/* ==========================================================
+   recuperar-senha.css
+   Telas "Recuperar senha" (passo 1: e-mail / passo 2: código + nova senha).
+   Página sem menu (usuário ainda não está logado), por isso não usa
+   global.css. Mobile-first; no tablet/desktop a coluna é centralizada.
+   ========================================================== */
+
+:root {
+  --rs-fundo: #f3e6ab;
+  --rs-amarelo: #ffc53d;
+  --rs-branco: #ffffff;
+  --rs-texto: #111111;
+  --rs-placeholder: #757575;
+  --rs-erro: #c62828;
+  --rs-sucesso: #2e7d32;
+  --rs-sombra: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Ubuntu", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--rs-texto);
+  background: var(--rs-fundo);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid #2077da;
+  outline-offset: 2px;
+}
+
+/* ---------- Estrutura ---------- */
+
+.recuperar {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 16px 20px 40px;
+}
+
+.btn-voltar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: var(--rs-branco);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: var(--rs-sombra);
+  color: var(--rs-texto);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.titulo {
+  margin: 20px 0 8px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.passo {
+  margin: 0 0 40px;
+  font-size: 0.75rem;
+}
+
+.intro {
+  margin: 0 0 28px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.intro__pergunta {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 1rem;
+}
+
+/* ---------- Formulário ---------- */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.campo label {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.campo input {
+  width: 100%;
+  padding: 16px 14px;
+  background: var(--rs-branco);
+  border: 1px solid var(--rs-texto);
+  border-radius: 12px;
+  font-size: 1rem;
+}
+
+.campo input::placeholder {
+  color: var(--rs-placeholder);
+  font-weight: 500;
+}
+
+.campo input[aria-invalid="true"] {
+  border: 2px solid var(--rs-erro);
+}
+
+.campo__erro {
+  margin: 0;
+  min-height: 1em;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--rs-erro);
+}
+
+.campo__erro:empty {
+  display: none;
+}
+
+/* ---------- Campo de senha com botão "olho" ---------- */
+
+.campo__senha {
+  position: relative;
+}
+
+.campo__senha input {
+  padding-right: 54px;
+}
+
+/* o Edge/IE desenham o próprio olho; escondemos para não duplicar */
+.campo__senha input::-ms-reveal,
+.campo__senha input::-ms-clear {
+  display: none;
+}
+
+.btn-olho {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  color: var(--rs-texto);
+  cursor: pointer;
+}
+
+.btn-olho:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.btn-olho .icone-ocultar {
+  display: none;
+}
+
+.btn-olho[data-visivel="true"] .icone-mostrar {
+  display: none;
+}
+
+.btn-olho[data-visivel="true"] .icone-ocultar {
+  display: block;
+}
+
+/* ---------- Requisitos da senha ---------- */
+
+.requisitos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: #4a4a4a;
+}
+
+.requisitos li::before {
+  content: "○";
+  display: inline-block;
+  width: 1.4em;
+}
+
+.requisitos li.requisito--ok {
+  color: var(--rs-sucesso);
+  font-weight: 700;
+}
+
+.requisitos li.requisito--ok::before {
+  content: "✓";
+}
+
+/* ---------- Aviso do MODO SIMULAÇÃO (só aparece com MODO_SIMULADO = true) ---------- */
+
+.aviso-simulacao {
+  margin: 0 0 20px;
+  padding: 10px 12px;
+  background: #fff8d6;
+  border: 2px dashed #b58900;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.aviso-simulacao code {
+  display: block;
+  margin: 6px 0;
+  padding: 6px 8px;
+  background: var(--rs-branco);
+  border-radius: 6px;
+  font-size: 0.72rem;
+  word-break: break-all;
+  user-select: all; /* um clique seleciona o token inteiro */
+}
+
+/* ---------- Botão e links ---------- */
+
+.btn-primario {
+  width: 100%;
+  margin-top: 8px;
+  padding: 16px;
+  background: var(--rs-amarelo);
+  border: 0;
+  border-radius: 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-primario:hover {
+  filter: brightness(0.96);
+}
+
+.btn-primario:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.link {
+  align-self: center;
+  margin-top: 4px;
+  padding: 4px 8px;
+  background: none;
+  border: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--rs-texto);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link[disabled] {
+  color: #555555;
+  cursor: default;
+}
+
+.mensagem {
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.mensagem--sucesso {
+  color: var(--rs-sucesso);
+}
+
+.mensagem--erro {
+  color: var(--rs-erro);
+}
+
+/* ---------- Tablet e desktop ---------- */
+
+@media (min-width: 768px) {
+  .recuperar {
+    padding-top: 48px;
+  }
+
+  .titulo {
+    font-size: 1.5rem;
+  }
+}
