@@ -1,0 +1,131 @@
+/* tela-perfil.css */
+
+/* ---------- Estrutura da página ---------- */
+.pagina {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 20px 100px; /* espaço para o menu inferior */
+}
+
+.pagina__titulo {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 18px 0 20px;
+}
+
+/* ---------- Botão voltar ---------- */
+.btn-voltar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: #fff;
+  color: #000;
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+/* ---------- Botão principal ---------- */
+.btn-enviar {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  background: var(--amarelo-btn);
+  color: #000;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.btn-voltar:focus-visible,
+.btn-enviar:focus-visible {
+  outline: 3px solid var(--azul-escuro-card);
+  outline-offset: 2px;
+}
+
+/* ---------- Usuário ---------- */
+.perfil-usuario {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--azul-escuro-card);
+  color: #fff;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.perfil-nome {
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.perfil-email {
+  font-size: 0.8rem;
+}
+
+.perfil-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 14px;
+  background: #fff;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* ---------- Lista de opções ---------- */
+.perfil-menu {
+  background: #fff;
+  border-radius: 16px;
+  padding: 6px 16px;
+}
+
+.perfil-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  color: #000;
+  font-size: 0.9rem;
+  text-decoration: none;
+  border-bottom: 1px solid var(--cinza);
+}
+
+.perfil-item:last-child {
+  border-bottom: 0;
+}
+
+.perfil-item svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.perfil-item span {
+  flex: 1;
+}
+
+.perfil-item:hover,
+.perfil-item:focus-visible {
+  background: #faf6e3;
+  outline: none;
+}
+
+.perfil-item--sair {
+  color: #e11d1d;
+}

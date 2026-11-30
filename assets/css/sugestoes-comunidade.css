@@ -1,0 +1,152 @@
+/* sugestoes-comunidade.css */
+
+/* ---------- Estrutura da página ---------- */
+.pagina {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 20px 100px; /* espaço para o menu inferior */
+}
+
+.pagina__titulo {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 18px 0 20px;
+}
+
+/* ---------- Botão voltar ---------- */
+.btn-voltar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: #fff;
+  color: #000;
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+/* ---------- Botão principal ---------- */
+.btn-enviar {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  background: var(--amarelo-btn);
+  color: #000;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.btn-voltar:focus-visible,
+.btn-enviar:focus-visible {
+  outline: 3px solid var(--azul-escuro-card);
+  outline-offset: 2px;
+}
+
+.pagina__subtitulo {
+  margin: -12px 0 18px;
+}
+
+/* ---------- Abas ---------- */
+.abas {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.aba {
+  padding: 8px 18px;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  font-weight: 700;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.aba[aria-pressed="true"] {
+  background: var(--azul-escuro-card);
+  color: #fff;
+}
+
+/* ---------- Cards de sugestão ---------- */
+.lista-sugestoes {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.sug-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 14px 16px 16px;
+}
+
+.sug-card__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sug-card__titulo {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.sug-card__desc {
+  margin: 4px 0 14px;
+  font-size: 0.9rem;
+}
+
+.selo {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.selo--aceita {
+  background: #cdebc5;
+  color: #2e6b2a;
+}
+
+.selo--implementada {
+  background: var(--cinza);
+  color: #555;
+}
+
+/* ---------- Votos ---------- */
+.sug-card__acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.btn-voto {
+  padding: 10px;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  font-weight: 700;
+  border: 2px solid #000;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.btn-voto[aria-pressed="true"] {
+  background: var(--amarelo-btn);
+}
+
+.aba:focus-visible,
+.btn-voto:focus-visible {
+  outline: 3px solid var(--background-login);
+  outline-offset: 2px;
+}
