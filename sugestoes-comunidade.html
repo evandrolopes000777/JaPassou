@@ -42,7 +42,7 @@
         </div>
 
         <div class="lista-sugestoes" id="lista">
-            <article class="sug-card" data-util="42" data-recente="1">
+            <article class="sug-card" data-util="42" data-recente="2">
                 <div class="sug-card__topo">
                     <h2 class="sug-card__titulo">Alerta antes do ponto</h2>
                     <span class="selo selo--aceita">Aceita</span>
@@ -54,7 +54,7 @@
                 </div>
             </article>
 
-            <article class="sug-card" data-util="30" data-recente="2">
+            <article class="sug-card" data-util="30" data-recente="1">
                 <div class="sug-card__topo">
                     <h2 class="sug-card__titulo">Aviso de atraso no app</h2>
                     <span class="selo selo--implementada">Implementada</span>
@@ -90,7 +90,67 @@
     </nav>
 
     <script>
+        const CHAVE = 'jp_sugestoes';
         const lista = document.getElementById('lista');
+        const abas = document.querySelectorAll('.aba');
+
+        // Cria um card igual aos que já existem (textContent evita injeção de HTML)
+        function criarCard(s) {
+            const el = (tag, classe, texto) => {
+                const e = document.createElement(tag);
+                if (classe) e.className = classe;
+                if (texto) e.textContent = texto;
+                return e;
+            };
+
+            const card = el('article', 'sug-card');
+            card.dataset.util = '0';
+            card.dataset.recente = s.criadaEm;
+
+            const topo = el('div', 'sug-card__topo');
+            topo.append(
+                el('h2', 'sug-card__titulo', s.titulo),
+                el('span', 'selo selo--analise', 'Em análise')
+            );
+
+            const acoes = el('div', 'sug-card__acoes');
+            [['util', 'Útil'], ['nao-util', 'Não útil']].forEach(([voto, texto]) => {
+                const b = el('button', 'btn-voto', texto);
+                b.type = 'button';
+                b.dataset.voto = voto;
+                b.setAttribute('aria-pressed', 'false');
+                acoes.appendChild(b);
+            });
+
+            card.append(topo, el('p', 'sug-card__desc', s.descricao), acoes);
+            return card;
+        }
+
+        // Carrega as sugestões salvas e coloca no mural
+        let salvas = [];
+        try { salvas = JSON.parse(localStorage.getItem(CHAVE)) || []; } catch (err) { }
+        salvas.forEach(s => lista.appendChild(criarCard(s)));
+
+        // Ordena: "util" = mais votos primeiro; "recente" = mais novo primeiro
+        function ordenar(campo) {
+            const desempate = campo === 'util' ? 'recente' : 'util';
+            [...lista.children]
+                .sort((a, b) => (b.dataset[campo] - a.dataset[campo]) || (b.dataset[desempate] - a.dataset[desempate]))
+                .forEach(c => lista.appendChild(c));
+        }
+
+        function selecionarAba(aba) {
+            abas.forEach(a => a.setAttribute('aria-pressed', String(a === aba)));
+            ordenar(aba.dataset.ordem === 'util' ? 'util' : 'recente');
+        }
+
+        abas.forEach(aba => aba.addEventListener('click', () => selecionarAba(aba)));
+
+        // Se veio de "Nova sugestão" (?aba=recentes), abre direto em Recentes
+        const abaInicial = new URLSearchParams(location.search).get('aba') === 'recentes'
+            ? document.querySelector('[data-ordem="recente"]')
+            : document.querySelector('[data-ordem="util"]');
+        selecionarAba(abaInicial);
 
         // Votar: só um voto por sugestão; clicar de novo remove o voto
         lista.addEventListener('click', (e) => {
@@ -100,19 +160,6 @@
             btn.parentElement.querySelectorAll('.btn-voto')
                 .forEach(b => b.setAttribute('aria-pressed', 'false'));
             btn.setAttribute('aria-pressed', String(!ativo));
-        });
-
-        // Abas: reordena os cards (mais úteis = maior nº de votos; recentes = mais novo primeiro)
-        document.querySelectorAll('.aba').forEach(aba => {
-            aba.addEventListener('click', () => {
-                document.querySelectorAll('.aba').forEach(a => a.setAttribute('aria-pressed', String(a === aba)));
-                const campo = aba.dataset.ordem === 'util' ? 'util' : 'recente';
-                const cards = [...lista.children];
-                cards.sort((a, b) => campo === 'util'
-                    ? b.dataset.util - a.dataset.util
-                    : a.dataset.recente - b.dataset.recente);
-                cards.forEach(c => lista.appendChild(c));
-            });
         });
     </script>
 </body>

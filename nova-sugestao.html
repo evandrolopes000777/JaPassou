@@ -19,7 +19,7 @@
 
         <h1 class="pagina__titulo">Nova sugestão</h1>
 
-        <form class="form" action="sugestoes-comunidade.html" method="get">
+        <form class="form">
             <label class="campo__label" for="tipo">Tipo</label>
             <select class="campo" id="tipo" name="tipo">
                 <option>Melhoria</option>
@@ -38,6 +38,32 @@
             <button type="submit" class="btn-enviar">Enviar Sugestão</button>
         </form>
     </main>
+
+    <script>
+        const CHAVE = 'jp_sugestoes';
+        const form = document.querySelector('.form');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const nova = {
+                id: Date.now(),
+                tipo: form.elements.tipo.value,
+                titulo: form.elements.titulo.value.trim(),
+                descricao: form.elements.descricao.value.trim(),
+                criadaEm: Date.now()
+            };
+
+            let salvas = [];
+            try { salvas = JSON.parse(localStorage.getItem(CHAVE)) || []; } catch (err) { }
+
+            salvas.push(nova);
+            localStorage.setItem(CHAVE, JSON.stringify(salvas));
+
+            // volta pro mural já na aba "Recentes"
+            window.location.href = 'sugestoes-comunidade.html?aba=recentes';
+        });
+    </script>
 
 </body>
 
