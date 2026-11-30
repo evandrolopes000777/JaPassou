@@ -1,0 +1,73 @@
+/* Linhas e pontos de embarque conforme a tabela de horários do IFBA. */
+window.JAPASSOU_ROTAS_IFBA = {
+  "bus03-manha": {
+    label: "Manhã · 06:30 · Ônibus 03",
+    cardLabel: "Ônibus 03 · 06:30",
+    motorista: "Washington",
+    partida: "06:30",
+    retorno: "12:00",
+    pontos: [
+      "Praça do Feijão",
+      "Rodoviária",
+      "Em frente à Clínica de Minaura",
+      "Semáforo da AABB",
+      "Semáforo da Schincariol",
+      "Em frente à Garagem da Emtram",
+    ],
+  },
+  "bus14-manha": {
+    label: "Manhã · 06:20 · Ônibus 14",
+    cardLabel: "Ônibus 14 · 06:20",
+    motorista: "Zélito",
+    partida: "06:20",
+    retorno: "12:00",
+    pontos: [
+      "Material de construção Davi",
+      "Praça da Boa Vista",
+      "Ayrton Senna",
+      "Praça da Prefeitura",
+      "Praça das Rádios",
+      "Posto Modelo",
+    ],
+  },
+  "bus03-tarde": {
+    label: "Tarde · 16:30 · Ônibus 03",
+    cardLabel: "Ônibus 03 · 16:30",
+    motorista: "Washington",
+    partida: "16:30",
+    retorno: "Não informado",
+    pontos: [
+      "Praça Ayrton Senna",
+      "Antiga Praça da Prefeitura",
+      "Praça do Feijão",
+      "Rodoviária",
+      "Posto KF",
+    ],
+  },
+  "bus06-21-noite": {
+    label: "Noite · 18:30 · Ônibus 06 e 21",
+    cardLabel: "Ônibus 06 e 21 · 18:30",
+    motorista: "João Paulo e Eduardo",
+    partida: "18:30",
+    retorno: "22:00",
+    pontos: [
+      "Boa Vista",
+      "Praça Ayrton Senna",
+      "Avenida Raimundo Bonfim",
+      "Posto Avenida",
+    ],
+  },
+  "bus03-14-noite": {
+    label: "Noite · 18:30 · Ônibus 03 e 14",
+    cardLabel: "Ônibus 03 e 14 · 18:30",
+    motorista: "Washington e Zélito",
+    partida: "18:30",
+    retorno: "22:00",
+    pontos: [
+      "Praça do Feijão",
+      "Rodoviária",
+      "Posto KF",
+      "Semáforo em frente ao Semáforo da Schincariol",
+    ],
+  },
+};

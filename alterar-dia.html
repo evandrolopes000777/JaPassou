@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alterar dia | JáPassou?</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="shortcut icon" href="assets/icon/favicon-provisoria.png" type="image/x-icon">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/layout-app.css">
+  <link rel="stylesheet" href="assets/css/minhas-rotas.css">
+</head>
+<body class="com-menu">
+  <div class="app">
+    <aside class="menu-lateral">
+      <div class="menu-lateral__logo"><span>Já</span>Passou?</div>
+      <nav aria-label="Menu principal">
+        <a href="home.html">Início</a>
+        <a href="minhas-rotas.html" aria-current="page">Minha Rotina</a>
+        <a href="tela-busca.html">Rotas</a>
+        <a href="#">Notificações</a>
+        <a href="tela-perfil.html">Meu Perfil</a>
+      </nav>
+      <a class="sair" href="login.html">Sair</a>
+    </aside>
+
+    <main class="rotina-screen rotina-screen--edicao">
+      <a class="rotina-voltar rotina-voltar--edicao" href="minhas-rotas.html" aria-label="Voltar para minha rotina">
+        <img src="assets/icon/SVGs/voltar.svg" alt="">
+      </a>
+      <form class="editar-dia" id="form-editar-dia">
+        <h1 class="editar-dia__titulo" id="titulo-dia">Quinta-Feira</h1>
+        <p class="editar-dia__descricao" id="descricao-dia">A mudança vale para todas as quintas-feiras</p>
+
+        <div class="editar-dia__campo editar-dia__campo--rota">
+          <label for="rota">Rota</label>
+          <div class="editar-dia__select-wrap">
+            <select id="rota" name="rota" aria-label="Rota" required></select>
+          </div>
+        </div>
+        <p class="editar-dia__rota-detalhes" id="detalhes-rota" aria-live="polite"></p>
+
+        <div class="editar-dia__campo editar-dia__campo--ponto">
+          <label for="ponto">Ponto de Embarque</label>
+          <div class="editar-dia__select-wrap">
+            <select id="ponto" name="ponto" aria-label="Ponto de Embarque" required disabled></select>
+          </div>
+        </div>
+
+        <label class="editar-dia__aplicar" for="aplicar-dias-uteis">
+          <input id="aplicar-dias-uteis" name="aplicarDiasUteis" type="checkbox">
+          <span>Aplicar também aos outros dias úteis</span>
+        </label>
+
+        <button class="editar-dia__salvar" type="submit">Salvar</button>
+        <button class="editar-dia__remover" id="remover-rota" type="button">Remover rota deste dia</button>
+        <p class="sr-only" id="status-edicao" role="status" aria-live="polite"></p>
+      </form>
+    </main>
+  </div>
+  <script src="assets/js/dados-rotas.js"></script>
+  <script src="assets/js/alterar-dia.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minha rotina | JáPassou?</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="shortcut icon" href="assets/icon/favicon-provisoria.png" type="image/x-icon">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/layout-app.css">
+  <link rel="stylesheet" href="assets/css/minhas-rotas.css">
+</head>
+<body class="com-menu">
+  <div class="app">
+    <aside class="menu-lateral">
+      <div class="menu-lateral__logo"><span>Já</span>Passou?</div>
+      <nav aria-label="Menu principal">
+        <a href="home.html">Início</a>
+        <a href="minhas-rotas.html" aria-current="page">Minha Rotina</a>
+        <a href="tela-busca.html">Rotas</a>
+        <a href="#">Notificações</a>
+        <a href="tela-perfil.html">Meu Perfil</a>
+      </nav>
+      <a class="sair" href="login.html">Sair</a>
+    </aside>
+
+    <main class="rotina-screen rotina-screen--lista">
+      <a class="rotina-voltar" href="home.html" aria-label="Voltar para o início">
+        <img src="assets/icon/SVGs/voltar.svg" alt="">
+      </a>
+      <h1 class="rotina-titulo">Minha rotina</h1>
+      <p class="rotina-descricao">Escolha a rota e o ponto de cada dia. Dias sem rota ficam livres.</p>
+      <ul class="rotina-lista" id="lista-rotina" aria-label="Rotas por dia da semana"></ul>
+    </main>
+
+    <nav class="menu-inferior rotina-menu-inferior" aria-label="Menu principal">
+      <a href="home.html" aria-label="Início"><img class="rotina-icone-nav" src="assets/icon/SVGs/home.svg" alt=""></a>
+      <a href="tela-busca.html" aria-label="Rotas"><img class="rotina-icone-nav" src="assets/icon/SVGs/bus.svg" alt=""></a>
+      <a href="#" aria-label="Notificações"><img class="rotina-icone-nav" src="assets/icon/SVGs/sino.svg" alt=""></a>
+      <a href="minhas-rotas.html" aria-label="Minha rotina" aria-current="page"><img class="rotina-icone-nav rotina-icone-nav--ativo" src="assets/icon/SVGs/Calendario.svg" alt=""></a>
+      <a href="tela-perfil.html" aria-label="Meu perfil"><img class="rotina-icone-nav" src="assets/icon/SVGs/user.svg" alt=""></a>
+    </nav>
+  </div>
+  <script src="assets/js/dados-rotas.js"></script>
+  <script src="assets/js/minhas-rotas.js"></script>
+</body>
+</html>
