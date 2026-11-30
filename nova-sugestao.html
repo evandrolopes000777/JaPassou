@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova sugestão</title>
+    <link rel="shortcut icon" href="assets/icon/favicon-provisoria.png" type="image/x-icon">
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/componentes.css">
+    <link rel="stylesheet" href="assets/css/global.css">
+    <link rel="stylesheet" href="assets/css/nova-sugestao.css">
+</head>
+
+<body>
+
+    <main class="pagina pagina--form">
+        <a class="btn-voltar" href="sugestoes-comunidade.html" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+
+        <h1 class="pagina__titulo">Nova sugestão</h1>
+
+        <form class="form" action="sugestoes-comunidade.html" method="get">
+            <label class="campo__label" for="tipo">Tipo</label>
+            <select class="campo" id="tipo" name="tipo">
+                <option>Melhoria</option>
+                <option>Problema</option>
+                <option>Nova funcionalidade</option>
+                <option>Outro</option>
+            </select>
+
+            <label class="campo__label" for="titulo">Título</label>
+            <input class="campo" type="text" id="titulo" name="titulo" placeholder="Resuma sua ideia" maxlength="80" required>
+
+            <label class="campo__label" for="descricao">Descrição</label>
+            <textarea class="campo campo--texto" id="descricao" name="descricao" placeholder="Explique o que poderia melhorar e por quê." required></textarea>
+
+            <p class="form__nota">Sua sugestão ficará visível para outros alunos votarem.</p>
+            <button type="submit" class="btn-enviar">Enviar Sugestão</button>
+        </form>
+    </main>
+
+</body>
+
+</html>
