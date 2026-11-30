@@ -1,0 +1,187 @@
+/* ==========================================================
+   editar-perfil.css
+   Tela "Editar Perfil": avatar com a inicial, formulário e atalho
+   para "Alterar senha".
+   Depende de global.css (menu) e layout-app.css (layout geral,
+   botão de voltar e título). Mobile-first; tablet = modelo do
+   celular; desktop = formulário em coluna estreita ao lado do menu.
+   ========================================================== */
+
+:root {
+  --ep-avatar: #1d3557;
+  --ep-salvar: #ffb300;
+  --ep-erro: #c62828;
+  --ep-sucesso: #2e7d32;
+}
+
+/* ---------- Avatar (inicial do nome) ---------- */
+
+.perfil-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  margin: 0 0 24px;
+  border-radius: 50%;
+  background: var(--ep-avatar);
+  color: var(--cor-branco);
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
+/* ---------- Formulário ---------- */
+
+.perfil-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.perfil-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.perfil-campo label {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.perfil-campo input,
+.perfil-campo select {
+  width: 100%;
+  background: var(--cor-branco);
+  border: 1px solid var(--cor-texto);
+  border-radius: 12px;
+  color: var(--cor-texto);
+}
+
+.perfil-campo input {
+  padding: 14px 12px;
+  font-size: 0.95rem;
+}
+
+/* e-mail: aparece como no Figma (texto cinza) e não aceita edição */
+.perfil-campo input[readonly] {
+  color: var(--cor-texto-suave);
+  cursor: not-allowed;
+}
+
+.perfil-campo input[aria-invalid="true"] {
+  border: 2px solid var(--ep-erro);
+}
+
+.perfil-campo select {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.perfil-campo select:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.perfil-erro {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ep-erro);
+}
+
+.perfil-erro:empty {
+  display: none;
+}
+
+.perfil-nota {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+/* ---------- Atalho "Alterar senha" ---------- */
+
+.perfil-acao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: var(--cor-branco);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+  color: var(--cor-texto);
+  font-size: 0.95rem;
+}
+
+.perfil-acao:hover {
+  background: #fafafa;
+}
+
+.perfil-acao__texto {
+  flex: 1;
+}
+
+.perfil-acao svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- Botão salvar e mensagens ---------- */
+
+.perfil-salvar {
+  width: 100%;
+  padding: 10px 16px;
+  background: var(--ep-salvar);
+  border: 0;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.perfil-salvar:hover {
+  filter: brightness(0.96);
+}
+
+.perfil-salvar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.perfil-msg {
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.perfil-msg[hidden] {
+  display: none;
+}
+
+.perfil-msg--sucesso {
+  color: var(--ep-sucesso);
+}
+
+.perfil-msg--erro {
+  color: var(--ep-erro);
+}
+
+.perfil-msg--info {
+  color: var(--cor-texto);
+}
+
+/* ---------- Desktop: formulário em coluna estreita (não estica) ---------- */
+
+@media (min-width: 1024px) {
+  .editar-perfil {
+    max-width: 480px;
+  }
+}
