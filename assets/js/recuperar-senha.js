@@ -17,33 +17,29 @@
   // COMUNICAÇÃO COM O BACK-END
   //
   // Rotas do back-end (RecuperacaoSenhaController):
-  //   POST /auth/esqueci-senha    { email }              -> 200 { mensagem }
-  //   POST /auth/redefinir-senha  { token, novaSenha }   -> 200 { mensagem }
+  //   POST /auth/esqueci-senha    { email }                     -> 200 { mensagem }
+  //   POST /auth/redefinir-senha  { email, codigo, novaSenha }  -> 200 { mensagem }
   //
-  // >>> MODO TEMPORÁRIO DE TESTE <<<
-  // Por enquanto o back-end gera um TOKEN (UUID de 36 caracteres) e o
-  // guarda na tabela tokens_recuperacao_senha, porque o envio de e-mail
-  // ainda não está configurado. O token é copiado do banco (ou do log)
-  // e colado no campo da tela.
-  // Quando o back-end passar a enviar o CÓDIGO DE 6 DÍGITOS por e-mail,
-  // mude USAR_TOKEN_UUID para false: o campo volta a aceitar só 6
-  // dígitos, como no Figma. (Nesse caso, confirmar o corpo da rota
-  // redefinir-senha: a linha marcada PROVISÓRIO em redefinirSenha.)
+  // O back-end envia por e-mail um CÓDIGO DE 6 DÍGITOS (válido por 15 min,
+  // uso único). Após 5 códigos errados ele é invalidado e é preciso pedir
+  // outro ("Reenviar código"). A nova senha segue a mesma regra do cadastro.
+  // USAR_TOKEN_UUID = true só serve para o contrato antigo (token UUID),
+  // que o back-end não aceita mais.
   //
   // Convenções já documentadas em docs/API.md:
   //   - base em desenvolvimento: http://localhost:8080 (JSON, UTF-8)
   //   - erro padrão: { status, mensagem, detalhes: ["campo: mensagem"] }
-  //       400 + detalhes  -> validação de campo (ex.: "token: O token é obrigatório")
-  //       400 sem detalhes -> regra de negócio (token inválido/expirado/usado...)
-  //   - o back-end ainda precisa liberar CORS para o navegador aceitar
-  //     chamadas vindas de outra porta (ex.: Live Server)
+  //       400 + detalhes  -> validação de campo (ex.: "codigo: O código deve ter 6 dígitos")
+  //       400 sem detalhes -> regra de negócio (código inválido/expirado, conta desativada)
+  //   - CORS: o back-end libera http://localhost:5500 e http://127.0.0.1:5500
+  //     (Live Server). Outra porta: definir CORS_ALLOWED_ORIGINS no back-end.
   // ==========================================================
-  const USAR_TOKEN_UUID = true;
+  const USAR_TOKEN_UUID = false;
 
   // >>> MODO SIMULAÇÃO: permite testar as duas telas SEM o back-end
   // (veja o bloco "MODO SIMULAÇÃO" mais abaixo). Mude para false quando
   // for conectar ao back-end de verdade.
-  const MODO_SIMULADO = true;
+  const MODO_SIMULADO = false;
 
   const URL_BASE = "http://localhost:8080";
   const ROTA_ENVIAR_CODIGO = "/auth/esqueci-senha";
@@ -116,11 +112,10 @@
   // Valida o código/token e salva a nova senha
   function redefinirSenha(dados) {
     if (USAR_TOKEN_UUID) {
-      // contrato atual do back-end (RedefinirSenhaRequestDTO)
+      // contrato antigo (token UUID): o back-end não aceita mais
       return chamarApi(ROTA_REDEFINIR, { token: dados.codigo, novaSenha: dados.novaSenha });
     }
-    // código de 6 dígitos: PROVISÓRIO, combinar o corpo com o back-end
-    // (o ideal é buscar por e-mail + código)
+    // contrato atual do back-end (RedefinirSenhaRequestDTO): e-mail + código de 6 dígitos
     return chamarApi(ROTA_REDEFINIR, {
       email: dados.email,
       codigo: dados.codigo,

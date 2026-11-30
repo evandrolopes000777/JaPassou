@@ -31,7 +31,7 @@
             </h1>
         </header>
 
-        <form class="login-form" action="home.html" method="get" aria-labelledby="login-titulo">
+        <form class="login-form" id="form-login" method="post" novalidate aria-labelledby="login-titulo">
 
             <div class="mb-3">
                 <label for="email" class="form-label login-label">E-mail</label>
@@ -57,12 +57,14 @@
                     required>
             </div>
 
+            <p class="text-danger text-center small mb-3" id="msg-login" role="alert" hidden></p>
+
             <p class="login-esqueci text-center">
                 <a href="recuperar-senha.html" class="login-link">Esqueci Minha Senha</a>
             </p>
 
             <div class="d-grid gap-3">
-                <button type="submit" class="btn login-botao login-botao--principal">Entrar</button>
+                <button type="submit" class="btn login-botao login-botao--principal" id="btn-entrar">Entrar</button>
                 <a href="cadastro.html" class="btn login-botao login-botao--secundario">Criar Conta</a>
             </div>
 
@@ -70,5 +72,6 @@
 
     </main>
 
+    <script src="assets/js/login.js"></script>
 </body>
 </html>
