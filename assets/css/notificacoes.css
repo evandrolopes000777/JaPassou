@@ -1,0 +1,83 @@
+/* ==========================================================
+   notificacoes.css
+   Painel de notificações (avisos gerais da administração).
+   Usa o layout de tela-perfil.css (menu, título, botão voltar).
+   ========================================================== */
+
+.notificacoes-lista {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notificacao {
+  padding: 14px 16px;
+  border-left: 6px solid #2d8fcc;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.notificacao--importante {
+  border-left-color: #ff0000;
+}
+
+.notificacao--seguranca {
+  border-left-color: #26b72f;
+}
+
+.notificacao--comunicacao {
+  border-left-color: #2d8fcc;
+}
+
+.notificacao__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.notificacao--importante .notificacao__tipo {
+  color: #ff0000;
+}
+
+.notificacao--seguranca .notificacao__tipo {
+  color: #26b72f;
+}
+
+.notificacao--comunicacao .notificacao__tipo {
+  color: #2d8fcc;
+}
+
+.notificacao__data {
+  color: #757575;
+  font-weight: 400;
+}
+
+.notificacao__titulo {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.notificacao__mensagem {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.notificacoes-msg {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.notificacoes-msg[hidden] {
+  display: none;
+}

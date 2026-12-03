@@ -12,6 +12,7 @@
 /* ---------- Mapa ---------- */
 
 .mapa {
+  isolation: isolate;
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -24,10 +25,9 @@
   box-shadow: var(--sombra);
 }
 
-/* Enquanto o mapa real não existe, mostra um aviso.
-   Quando o mapa for integrado (Leaflet, Google Maps etc.),
-   ele renderiza dentro de #mapa e o aviso pode ser removido. */
+/* Mensagem sobre o mapa (carregando, sem coordenadas ou falha ao carregar). */
 .mapa__aviso {
+  z-index: 500;
   position: absolute;
   inset: 0;
   display: flex;
@@ -167,6 +167,42 @@
 
 .parada--destino .parada__ponto {
   background: #2fb344;
+}
+
+.mapa__aviso[hidden] {
+  display: none;
+}
+
+/* ---------- Marcadores do mapa (Leaflet) ---------- */
+
+.marcador {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--cor-branco);
+  border-radius: 50%;
+  background: var(--cor-amarelo);
+  color: var(--cor-texto);
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.marcador--seu-ponto {
+  background: var(--cor-azul);
+  color: var(--cor-branco);
+}
+
+.marcador--destino {
+  background: #2fb344;
+  color: var(--cor-branco);
+}
+
+.parada__horario {
+  color: #757575;
+  font-weight: 400;
 }
 
 /* ---------- Desktop ---------- */

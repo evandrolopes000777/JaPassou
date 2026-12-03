@@ -143,6 +143,15 @@
     });
   }
 
+  // Uma rota pelo id, com as paradas em ordem (usada pelo mapa e pelo acompanhamento).
+  async function buscarRota(id) {
+    const rota = await chamar("GET", "/api/rotas/" + encodeURIComponent(id));
+    const pontos = (rota.pontos || []).slice().sort(function (a, b) {
+      return a.ordem - b.ordem;
+    });
+    return Object.assign({}, rota, { pontos: pontos });
+  }
+
   // Primeiro horário previsto da rota (saída), já formatado.
   function saidaDaRota(rota) {
     const primeiro = rota.pontos.find(function (p) {
@@ -190,6 +199,7 @@
     salvarDia: salvarDia,
     removerDia: removerDia,
     listarRotasDoEstudante: listarRotasDoEstudante,
+    buscarRota: buscarRota,
     saidaDaRota: saidaDaRota,
     lerDiasSemOnibus: lerDiasSemOnibus,
     marcarSemOnibus: marcarSemOnibus,

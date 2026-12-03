@@ -51,6 +51,11 @@ A aplicação atende quatro perfis de acessos distintos:
 | Editar perfil | `editar-perfil` | `GET`/`PUT /api/perfil` |
 | Rotina semanal | `minhas-rotas`, `alterar-dia` (`api-rotina.js`) | `/api/rotina-semanal/**`, `GET /api/rotas` |
 | Sugestões | `nova-sugestao`, `sugestoes-comunidade` (`api-sugestoes.js`) | `/api/sugestoes`, `PUT`/`DELETE /api/sugestoes/{id}/voto` |
+| Perfil | `tela-perfil` | `GET /api/perfil` |
+| Início | `home` | `GET /api/perfil`, `GET /api/rotina-semanal`, `GET /api/rotas/{id}`, `GET /api/notificacoes` |
+| Rotas | `tela-busca` | `GET /api/rotas?instituicaoEnsinoId=` |
+| Mapa da rota | `tela-acompanhamento` | `GET /api/rotas/{id}` (Leaflet + OpenStreetMap: paradas numeradas e linha do trajeto; sem posição do ônibus em tempo real ainda) |
+| Notificações | `notificacoes` | `GET /api/notificacoes` |
 
 Sessão expirada (`401`/`403` sem corpo) redireciona para o login; erros de regra de negócio (`400`) mostram a `mensagem` devolvida pela API.
 
@@ -69,7 +74,7 @@ A organização das pastas e os responsáveis por módulo seguem o planejamento 
 ```text
 JaPassou/
 ├── *.html                  # login, cadastro, home, tela-busca, tela-acompanhamento, tela-perfil,
-│                           # alterar-senha, editar-perfil, minhas-rotas, alterar-dia,
+│                           # alterar-senha, editar-perfil, minhas-rotas, alterar-dia, notificacoes,
 │                           # nova-sugestao, sugestoes-comunidade, recuperar-senha*
 └── assets/
     ├── css/                # estilos por tela

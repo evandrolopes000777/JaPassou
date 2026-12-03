@@ -187,7 +187,8 @@ h2{
 .card2{
     background-color: white;
     width: 356px;
-    height: 250px;
+    min-height: 250px;
+    padding-bottom: 12px;
     border-radius: 20px;
     margin-inline: auto;
     margin-top: 7%;
@@ -387,3 +388,24 @@ h2{
   }
 }
 
+/* mural de avisos vindo da API */
+.ver-todos{
+  text-decoration: none;
+}
+
+.mural-item{
+  margin-inline: 4%;
+}
+
+.mural-item .destaque,
+.mural-item .secundario{
+  margin: 0 0 4px;
+}
+
+.mural-vazio{
+  margin: 12px 4% 0;
+}
+
+.mural-lista-sep{
+  margin: 8px 5%;
+}

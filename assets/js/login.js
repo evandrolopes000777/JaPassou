@@ -27,6 +27,14 @@
   const form = document.getElementById("form-login");
   if (!form) return;
 
+  // Chegar ao login (inclusive pelo botão "Sair" das outras telas) encerra a sessão.
+  try {
+    sessionStorage.removeItem(CHAVE_TOKEN);
+    sessionStorage.removeItem(CHAVE_USUARIO);
+  } catch (e) {
+    /* sem sessionStorage */
+  }
+
   const campoEmail = document.getElementById("email");
   const campoSenha = document.getElementById("senha");
   const msgForm = document.getElementById("msg-login");
