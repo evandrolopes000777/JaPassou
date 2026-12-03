@@ -78,6 +78,17 @@
   font-size: 0.8rem;
 }
 
+.perfil-aviso {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #b42318;
+}
+
+.perfil-aviso[hidden] {
+  display: none;
+}
+
 .perfil-badge {
   display: inline-block;
   margin-top: 4px;

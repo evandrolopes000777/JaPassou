@@ -2,54 +2,25 @@
    tela-busca.js
    Tela "Rotas": busca, filtros, abas e favoritas.
 
-   COMO LIGAR AO BACK-END (Java):
-   - Troque a função `carregarRotas()` por um fetch na API, ex.:
-       const resp = await fetch('/api/rotas?instituicao=' + id);
-       return await resp.json();
-     O JSON deve ter o mesmo formato dos objetos de ROTAS_MOCK.
-   - Os favoritos hoje ficam no localStorage; para salvar no banco,
-     troque `lerFavoritos()` / `salvarFavoritos()` por chamadas à API.
+   Dados reais: as rotas vêm de GET /api/rotas (da instituição do
+   estudante logado) pelo módulo api-rotina.js (window.JapassouApi).
+   Os favoritos ficam só neste navegador (localStorage), por id de rota.
    ========================================================== */
 
 (function () {
   "use strict";
 
-  // ---------- Dados de exemplo (substituir pela API) ----------
-  const ROTAS_MOCK = [
-    {
-      id: "centro",
-      nome: "Rota Centro",
-      status: "circulacao",
-      instituicao: "ifba-irece",
-      detalhe: "Praça → Campus · saiu 12:10",
-      detalheFavorita: "Ponto padrão: Ayrton Senna",
-    },
-    {
-      id: "bairro-sul",
-      nome: "Rota Bairro Sul",
-      status: "atrasado",
-      instituicao: "ifba-irece",
-      detalhe: "Partida prevista 12:10",
-      detalheFavorita: "Partida prevista 12:10",
-    },
-    {
-      id: "norte",
-      nome: "Rota Norte",
-      status: "parado",
-      instituicao: "ifba-irece",
-      detalhe: "Partida prevista 17:30",
-      detalheFavorita: "Partida prevista 17:30",
-    },
-  ];
+  const Api = window.JapassouApi;
 
-  const STATUS = {
-    circulacao: { texto: "Em Circulação", classe: "chip--circulacao" },
-    atrasado: { texto: "Atrasado", classe: "chip--atrasado" },
-    parado: { texto: "Ainda não saiu", classe: "chip--parado" },
-  };
+  // O status da rota é texto livre no back-end; só escolhemos a cor do chip.
+  function classeDoStatus(status) {
+    const t = String(status || "").toLowerCase();
+    if (t.indexOf("circula") >= 0) return "chip--circulacao";
+    if (t.indexOf("atras") >= 0) return "chip--atrasado";
+    return "chip--parado";
+  }
 
   const CHAVE_FAVORITOS = "japassou:rotas-favoritas";
-  const FAVORITOS_INICIAIS = ["centro", "norte"]; // como no protótipo
   const PAGINA_ACOMPANHAMENTO = "tela-acompanhamento.html";
 
   // ---------- Estado ----------
@@ -73,9 +44,9 @@
   function lerFavoritos() {
     try {
       const salvo = localStorage.getItem(CHAVE_FAVORITOS);
-      return salvo ? JSON.parse(salvo) : FAVORITOS_INICIAIS.slice();
+      return salvo ? JSON.parse(salvo) : [];
     } catch (e) {
-      return FAVORITOS_INICIAIS.slice();
+      return [];
     }
   }
 
@@ -123,15 +94,42 @@
   }
 
   // ---------- Dados ----------
+  // Converte a rota da API no formato usado pelos cards desta tela.
+  function adaptarRota(rota) {
+    const saida = Api.saidaDaRota(rota);
+    const detalhe = [rota.turno, saida ? "saída " + saida : ""].filter(Boolean).join(" · ");
+    return {
+      id: rota.id,
+      nome: rota.nome,
+      status: rota.status,
+      instituicao: String(rota.instituicaoEnsinoId),
+      instituicaoNome: rota.instituicaoEnsinoNome,
+      detalhe: detalhe,
+      detalheFavorita: detalhe,
+    };
+  }
+
   async function carregarRotas() {
-    // TODO: trocar por fetch na API Java.
-    return ROTAS_MOCK;
+    const dados = await Api.listarRotasDoEstudante();
+    return dados.filter(function (r) { return r.ativa !== false; }).map(adaptarRota);
+  }
+
+  function preencherInstituicoes() {
+    campoInstituicao.replaceChildren();
+    const vistas = {};
+    rotas.forEach(function (r) {
+      if (vistas[r.instituicao]) return;
+      vistas[r.instituicao] = true;
+      const opcao = document.createElement("option");
+      opcao.value = r.instituicao;
+      opcao.textContent = r.instituicaoNome;
+      campoInstituicao.appendChild(opcao);
+    });
   }
 
   // ---------- Render ----------
   function criarChip(rota) {
-    const s = STATUS[rota.status] || STATUS.parado;
-    return criar("span", "chip " + s.classe, s.texto);
+    return criar("span", "chip " + classeDoStatus(rota.status), rota.status || "Sem status");
   }
 
   function criarCardBusca(rota) {
@@ -280,8 +278,15 @@
   });
 
   // ---------- Início ----------
-  carregarRotas().then(function (dados) {
-    rotas = dados;
-    renderTudo();
-  });
+  carregarRotas()
+    .then(function (dados) {
+      rotas = dados;
+      preencherInstituicoes();
+      renderTudo();
+    })
+    .catch(function (erro) {
+      const msg = Api.textoDoErro(erro, "ver as rotas");
+      mostrarVazio(listaRotas, msg);
+      mostrarVazio(listaFavoritas, msg);
+    });
 })();
