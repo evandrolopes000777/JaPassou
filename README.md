@@ -38,9 +38,21 @@ A aplicação atende quatro perfis de acessos distintos:
 ## 🛠️ Arquitetura Técnica e Relação com Sistemas Operacionais
 
 ### Stack Tecnológica
-* **Front-end:** HTML5, CSS3 puro (com variáveis e componentes modulares) e JavaScript ES6 Nativo (ES Modules).
-* **Back-end & Banco de Dados:** Supabase (PostgreSQL) com suporte a *Row Level Security* (RLS).
-* **Arquitetura de Dados Flexível:** Suporte a desenvolvimento offline/local através da chave `USAR_MOCK` em `js/config.js`.
+* **Front-end:** HTML5, CSS3 puro e JavaScript ES6 nativo (scripts em IIFE, sem framework), em `assets/`.
+* **Back-end:** API REST em Java 25 / Spring Boot 4 (repositório `JaPassou-BackEnd`), PostgreSQL (Supabase) e autenticação stateless por JWT.
+* **Integração:** `fetch` com `Authorization: Bearer <token>`; URL base `http://localhost:8080`. Token em `sessionStorage["japassou:token"]` e usuário em `sessionStorage["japassou:usuario"]`. O back-end libera CORS para `localhost:5500` e `127.0.0.1:5500` (rode o front com Live Server).
+
+### Telas integradas ao back-end
+| Funcionalidade | Telas / scripts | Endpoints |
+| --- | --- | --- |
+| Login e cadastro | `login`, `cadastro` | `POST /auth/login`, `POST /api/estudantes` |
+| Recuperar senha | `recuperar-senha*` | `POST /auth/esqueci-senha`, `POST /auth/redefinir-senha` |
+| Alterar senha | `alterar-senha` | `POST /auth/alterar-senha` |
+| Editar perfil | `editar-perfil` | `GET`/`PUT /api/perfil` |
+| Rotina semanal | `minhas-rotas`, `alterar-dia` (`api-rotina.js`) | `/api/rotina-semanal/**`, `GET /api/rotas` |
+| Sugestões | `nova-sugestao`, `sugestoes-comunidade` (`api-sugestoes.js`) | `/api/sugestoes`, `PUT`/`DELETE /api/sugestoes/{id}/voto` |
+
+Sessão expirada (`401`/`403` sem corpo) redireciona para o login; erros de regra de negócio (`400`) mostram a `mensagem` devolvida pela API.
 
 ### Suporte e Recursos de Sistemas Operacionais
 A aplicação se conecta diretamente aos serviços do Sistema Operacional no servidor e no cliente para manter alta performance:
@@ -55,26 +67,14 @@ A aplicação se conecta diretamente aos serviços do Sistema Operacional no ser
 A organização das pastas e os responsáveis por módulo seguem o planejamento de engenharia do grupo:
 
 ```text
-japassou/
-├── index.html              # Entrada da aplicação e redirecionamento (Anriu)
-├── home.html               # Estrutura principal da Dashboard (Evandro)
-├── rotas.html              # Estrutura da consulta de rotas (Nayelen)
-├── css/
-│   ├── base.css            # Variáveis globais e resets visuais (Evandro)
-│   ├── componentes.css     # Estilos de cards e botões genéricos (Evandro)
-│   ├── home.css            # Estilos específicos da Home (Evandro)
-│   ├── rotas.css           # Estilos da consulta de rotas (Nayelen)
-│   ├── navbar.css          # Estilos do menu de navegação (Nayelen)
-│   ├── toast.css           # Estilos das notificações Toast (Júllia)
-│   └── mural.css           # Estilos do painel de avisos (Júllia)
-├── js/
-│   ├── config.js           # Parâmetros globais (chave USAR_MOCK) (Anriu)
-│   ├── services/           # Comunicação com dados e Supabase (Anriu & Davi)
-│   ├── mocks/              # Dados simulados para testes locais (Davi)
-│   ├── components/         # Componentes interativos JS (Júllia & Nayelen)
-│   └── pages/              # Controladores das páginas (Evandro & Nayelen)
-├── database/               # Scripts SQL DDL (schema.sql) e DML (seed.sql) (Davi)
-└── docs/                   # Especificações de contratos, DER e rotas reais (Júllia & Davi)
+JaPassou/
+├── *.html                  # login, cadastro, home, tela-busca, tela-acompanhamento, tela-perfil,
+│                           # alterar-senha, editar-perfil, minhas-rotas, alterar-dia,
+│                           # nova-sugestao, sugestoes-comunidade, recuperar-senha*
+└── assets/
+    ├── css/                # estilos por tela
+    ├── icon/ · images/
+    └── js/                 # um script por tela + api-rotina.js e api-sugestoes.js (módulos de API)
 ```
 
 ### Integrantes do Projeto (IFBA Campus Irecê)
