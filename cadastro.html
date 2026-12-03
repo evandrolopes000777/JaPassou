@@ -32,7 +32,7 @@
             <h1 class="cadastro-titulo" id="cadastro-titulo">Criar Conta</h1>
         </header>
 
-        <form class="cadastro-form" action="login.html" method="get" aria-labelledby="cadastro-titulo">
+        <form class="cadastro-form" id="form-cadastro" method="post" novalidate aria-labelledby="cadastro-titulo">
 
             <div class="mb-3">
                 <label for="nome" class="form-label cadastro-label">Nome Completo</label>
@@ -96,7 +96,7 @@
                     id="instituicao"
                     name="instituicao"
                     required>
-                    <option value="ifba-irece" selected>IFBA - CAMPUS IRECÊ</option>
+                    <option value="">Carregando…</option>
                 </select>
             </div>
 
@@ -112,8 +112,10 @@
                 </label>
             </div>
 
+            <p class="text-danger text-center small mb-3" id="msg-cadastro" role="alert" hidden></p>
+
             <div class="d-grid">
-                <button type="submit" class="btn cadastro-botao">Criar Conta</button>
+                <button type="submit" id="btn-cadastrar" class="btn cadastro-botao">Criar Conta</button>
             </div>
 
         </form>
@@ -127,5 +129,6 @@
 
     </main>
 
+    <script src="assets/js/cadastro.js"></script>
 </body>
 </html>
