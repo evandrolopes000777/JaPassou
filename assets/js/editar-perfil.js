@@ -3,79 +3,117 @@
    Tela "Editar Perfil":
    - a foto de perfil é só a inicial do nome (atualiza ao digitar)
    - o e-mail NÃO pode ser alterado (campo somente leitura)
-   - a troca de instituição está desativada por enquanto
-     (chave PERMITE_TROCAR_INSTITUICAO)
+   - a instituição é só exibida (o back-end não permite trocá-la)
    - só o nome completo é salvo
 
-   ESTADO DA INTEGRAÇÃO COM O BACK-END (Java):
-   - Ainda NÃO existe endpoint para ver/editar o próprio perfil
-     (docs/API.md só tem POST /api/estudantes, GET /api/estudantes
-     [administrador] e POST /auth/login). Por isso os dados abaixo são
-     SIMULADOS e o "salvar" grava só neste navegador (localStorage).
-   - Quando o endpoint existir (ex.: GET/PUT do usuário logado), troque
-     `carregarPerfil()` e `salvarPerfil()` por fetch (base:
-     http://localhost:8080) com  Authorization: Bearer <token>  (token de
-     POST /auth/login, que também devolve id, nomeCompleto e e-mail).
-   - O que o front envia ao salvar: { nomeCompleto } (e instituicaoEnsinoId
-     se PERMITE_TROCAR_INSTITUICAO = true). Nunca o e-mail.
-   - Regra do nome (EstudanteRequestDTO): 3 a 150 caracteres.
+   INTEGRAÇÃO COM O BACK-END (docs/API.md do back, seção "Perfil"):
+   - GET /api/perfil -> 200 { id, nomeCompleto, email, perfil,
+                              instituicaoEnsinoId, instituicaoEnsinoNome }
+   - PUT /api/perfil { nomeCompleto } -> 200 com o perfil atualizado
+   - Os dois exigem  Authorization: Bearer <token>  (o token do login fica
+     em sessionStorage, chave "japassou:token"; ver login.js).
+   - 400: validação (formato ErroRespostaDTO: mensagem + detalhes).
+   - 401/403: token ausente ou expirado, SEM corpo padronizado (o front
+     trata como "sessão expirada").
+   - Regra do nome (PerfilRequestDTO): 3 a 150 caracteres.
    ========================================================== */
 
 (function () {
   "use strict";
 
   // ---------- Configurações ----------
-  // false: o campo fica desativado e a nota explica o motivo.
-  // true: o campo funciona e o valor vai junto no salvar (o back-end precisa aceitar).
-  const PERMITE_TROCAR_INSTITUICAO = false;
+  const URL_BASE = "http://localhost:8080";
+  const ROTA_PERFIL = "/api/perfil";
+  const CHAVE_TOKEN = "japassou:token"; // mesma chave gravada por login.js
+  const CHAVE_USUARIO = "japassou:usuario"; // dados da sessão gravados por login.js
 
   const MIN_NOME = 3;
   const MAX_NOME = 150;
-  const CHAVE_PERFIL_SIMULADO = "japassou:perfil-simulado";
 
-  const NOTA_TROCA_ATIVA =
-    "Ao trocar de instituição, suas rotas favoritas e sua rotina serão revisadas.";
-  const NOTA_TROCA_INATIVA = "Por enquanto não é possível trocar de instituição.";
+  const NOTA_INSTITUICAO = "Por enquanto não é possível trocar de instituição.";
 
-  // ---------- Dados simulados (substituir pela API) ----------
-  const PERFIL_PADRAO = {
-    nomeCompleto: "Aluno",
-    email: "aluno@email.com",
-    instituicaoEnsinoId: 1,
-  };
-
-  // value = id da InstituicaoEnsino; quando houver API, preencher via GET /instituicoes-ensino
-  const INSTITUICOES = [{ id: 1, rotulo: "IFBA - CAMPUS IRECÊ" }];
-
-  function esperar(ms) {
-    return new Promise(function (resolve) {
-      setTimeout(resolve, ms);
-    });
+  // ---------- API ----------
+  function criarErro(codigo, mensagem) {
+    const e = new Error(codigo);
+    e.codigo = codigo;
+    e.mensagem = mensagem || "";
+    return e;
   }
 
-  async function carregarPerfil() {
-    // TODO: trocar por fetch na API quando existir o endpoint do perfil.
+  function lerTokenSalvo() {
     try {
-      const salvo = JSON.parse(localStorage.getItem(CHAVE_PERFIL_SIMULADO));
-      if (salvo && typeof salvo.nomeCompleto === "string") {
-        return Object.assign({}, PERFIL_PADRAO, salvo);
-      }
+      return sessionStorage.getItem(CHAVE_TOKEN) || "";
     } catch (e) {
-      /* sem storage: usa o padrão */
+      return "";
     }
-    return Object.assign({}, PERFIL_PADRAO);
+  }
+
+  async function chamarApi(metodo, corpo) {
+    const token = lerTokenSalvo();
+    if (!token) throw criarErro("SESSAO");
+
+    let resposta;
+    try {
+      resposta = await fetch(URL_BASE + ROTA_PERFIL, {
+        method: metodo,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token,
+        },
+        body: corpo ? JSON.stringify(corpo) : undefined,
+      });
+    } catch (e) {
+      throw criarErro("REDE");
+    }
+
+    if (resposta.ok) return resposta.json();
+
+    let erro = null;
+    try {
+      erro = await resposta.json();
+    } catch (e) {
+      /* sem corpo padronizado */
+    }
+    const mensagem = erro && typeof erro.mensagem === "string" ? erro.mensagem : "";
+    if (resposta.status === 400) throw criarErro("REGRA", mensagem);
+    if (resposta.status === 401 || resposta.status === 403) throw criarErro("SESSAO", mensagem);
+    throw criarErro("SERVIDOR", mensagem);
+  }
+
+  function carregarPerfil() {
+    return chamarApi("GET");
   }
 
   async function salvarPerfil(dados) {
-    // TODO: trocar por fetch (PUT/PATCH com Bearer token) quando o endpoint existir.
-    await esperar(400);
-    const novo = Object.assign({}, await carregarPerfil(), dados);
+    const atualizado = await chamarApi("PUT", dados);
+    atualizarNomeDaSessao(atualizado.nomeCompleto);
+    return atualizado;
+  }
+
+  // Mantém o nome guardado no login em dia para as outras telas.
+  function atualizarNomeDaSessao(nome) {
     try {
-      localStorage.setItem(CHAVE_PERFIL_SIMULADO, JSON.stringify(novo));
+      const usuario = JSON.parse(sessionStorage.getItem(CHAVE_USUARIO));
+      if (usuario) {
+        usuario.nomeCompleto = nome;
+        sessionStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario));
+      }
     } catch (e) {
-      /* sem storage: só em memória */
+      /* sem storage: só não atualiza */
     }
-    return novo;
+  }
+
+  function textoDoErro(erro, acao) {
+    if (erro && erro.codigo === "REDE") {
+      return "Sem conexão com o servidor. Verifique sua internet e tente novamente.";
+    }
+    if (erro && erro.codigo === "SESSAO") {
+      return "Sua sessão expirou. Entre novamente para " + acao + ".";
+    }
+    if (erro && erro.codigo === "REGRA" && erro.mensagem) {
+      return erro.mensagem;
+    }
+    return "Não foi possível concluir agora. Tente novamente em instantes.";
   }
 
   // ---------- Elementos ----------
@@ -138,16 +176,14 @@
     campoNome.value = perfil.nomeCompleto;
     campoEmail.value = perfil.email;
 
+    // Só exibição: o back-end devolve a instituição do estudante e não permite trocá-la.
     campoInstituicao.replaceChildren();
-    INSTITUICOES.forEach(function (inst) {
-      const opcao = document.createElement("option");
-      opcao.value = String(inst.id);
-      opcao.textContent = inst.rotulo;
-      campoInstituicao.appendChild(opcao);
-    });
-    campoInstituicao.value = String(perfil.instituicaoEnsinoId);
-    campoInstituicao.disabled = !PERMITE_TROCAR_INSTITUICAO;
-    notaInstituicao.textContent = PERMITE_TROCAR_INSTITUICAO ? NOTA_TROCA_ATIVA : NOTA_TROCA_INATIVA;
+    const opcao = document.createElement("option");
+    opcao.value = perfil.instituicaoEnsinoId == null ? "" : String(perfil.instituicaoEnsinoId);
+    opcao.textContent = perfil.instituicaoEnsinoNome || "—";
+    campoInstituicao.appendChild(opcao);
+    campoInstituicao.disabled = true;
+    notaInstituicao.textContent = NOTA_INSTITUICAO;
 
     atualizarAvatar();
   }
@@ -177,9 +213,6 @@
     atualizarAvatar();
 
     const dados = { nomeCompleto: nome };
-    if (PERMITE_TROCAR_INSTITUICAO) {
-      dados.instituicaoEnsinoId = Number(campoInstituicao.value);
-    }
 
     const mudou = Object.keys(dados).some(function (campo) {
       return dados[campo] !== perfil[campo];
@@ -196,7 +229,7 @@
       perfil = await salvarPerfil(dados);
       mostrarMensagem("Alterações salvas!", "sucesso");
     } catch (erro) {
-      mostrarMensagem("Não foi possível salvar agora. Tente novamente.", "erro");
+      mostrarMensagem(textoDoErro(erro, "salvar o perfil"), "erro");
     } finally {
       btnSalvar.disabled = false;
       btnSalvar.textContent = textoSalvar;
@@ -204,8 +237,14 @@
   });
 
   // ---------- Início ----------
-  carregarPerfil().then(function (dados) {
-    perfil = dados;
-    preencher();
-  });
+  btnSalvar.disabled = true;
+  carregarPerfil()
+    .then(function (dados) {
+      perfil = dados;
+      preencher();
+      btnSalvar.disabled = false;
+    })
+    .catch(function (erro) {
+      mostrarMensagem(textoDoErro(erro, "ver o perfil"), "erro");
+    });
 })();
