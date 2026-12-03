@@ -5,37 +5,33 @@
    É um arquivo independente: não mexe em recuperar-senha.js.
 
    INTEGRAÇÃO COM O BACK-END:
-   - Ainda NÃO existe a rota. Proposta para o back-end:
+   - Rota do back-end (já existe, ver docs/API.md do back):
        POST /auth/alterar-senha   (exige  Authorization: Bearer <token>)
        corpo: { "senhaAtual": "...", "novaSenha": "..." }
        200 -> { "mensagem": "..." }
        400 -> senha atual incorreta / nova senha igual à atual / validação
               (formato ErroRespostaDTO: mensagem + detalhes "campo: mensagem")
        401 -> token ausente ou expirado
-     Pelo SecurityConfig, uma rota nova em /auth/** que não esteja na lista
-     pública já cai em anyRequest().authenticated(): basta o token JWT válido.
-     Sem token/token inválido o Spring responde 401/403 SEM corpo padronizado
-     (o front trata isso como "sessão expirada").
-     No service: passwordEncoder.matches(senhaAtual, pessoa.getSenha()) e,
-     se ok, pessoa.alterarSenha(passwordEncoder.encode(novaSenha)).
-     (Importante: usar 400 para "senha atual incorreta"; 401 faria o front
-     achar que a sessão expirou.)
-   - MODO_SIMULADO = true: simula essa rota no navegador. Senha atual de
-     teste: admin123 (conta admin@japassou.ifba.edu.br). Colocar false
-     para usar a API real.
-   - TOKEN: o login (POST /auth/login) devolve o token; a chave onde a
-     tela de login o guarda ainda não está definida (CHAVE_TOKEN abaixo).
+     A rota exige token JWT válido. Sem token/token inválido o Spring
+     responde 401/403 SEM corpo padronizado (o front trata isso como
+     "sessão expirada"). "Senha atual incorreta" volta como 400 de
+     propósito, para não ser confundida com sessão expirada.
+   - MODO_SIMULADO = false usa a API real. Colocar true só para testar a
+     tela sem back-end (senha atual de teste: admin123, guardada no
+     navegador).
+   - TOKEN: o login (POST /auth/login) guarda o token em
+     sessionStorage na chave "japassou:token" (ver login.js).
    ========================================================== */
 
 (function () {
   "use strict";
 
   // ---------- Configurações ----------
-  const MODO_SIMULADO = true;
+  const MODO_SIMULADO = false;
 
   const URL_BASE = "http://localhost:8080";
-  const ROTA_ALTERAR = "/auth/alterar-senha"; // PROVISÓRIO: combinar com o back-end
-  const CHAVE_TOKEN = "token"; // PROVISÓRIO: combinar com quem fez o login
+  const ROTA_ALTERAR = "/auth/alterar-senha";
+  const CHAVE_TOKEN = "japassou:token"; // mesma chave gravada por login.js
   const PAGINA_LOGIN = "login.html";
   const PAGINA_VOLTAR = "editar-perfil.html";
 
