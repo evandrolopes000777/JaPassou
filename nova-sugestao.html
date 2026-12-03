@@ -22,48 +22,26 @@
         <form class="form">
             <label class="campo__label" for="tipo">Tipo</label>
             <select class="campo" id="tipo" name="tipo">
-                <option>Melhoria</option>
-                <option>Problema</option>
-                <option>Nova funcionalidade</option>
-                <option>Outro</option>
+                <option value="MELHORIA">Melhoria</option>
+                <option value="PROBLEMA">Problema</option>
+                <option value="NOVA_FUNCIONALIDADE">Nova funcionalidade</option>
+                <option value="OUTRO">Outro</option>
             </select>
 
             <label class="campo__label" for="titulo">Título</label>
-            <input class="campo" type="text" id="titulo" name="titulo" placeholder="Resuma sua ideia" maxlength="80" required>
+            <input class="campo" type="text" id="titulo" name="titulo" placeholder="Resuma sua ideia" minlength="3" maxlength="80" required>
 
             <label class="campo__label" for="descricao">Descrição</label>
-            <textarea class="campo campo--texto" id="descricao" name="descricao" placeholder="Explique o que poderia melhorar e por quê." required></textarea>
+            <textarea class="campo campo--texto" id="descricao" name="descricao" placeholder="Explique o que poderia melhorar e por quê." minlength="10" required></textarea>
 
             <p class="form__nota">Sua sugestão ficará visível para outros alunos votarem.</p>
             <button type="submit" class="btn-enviar">Enviar Sugestão</button>
         </form>
     </main>
 
-    <script>
-        const CHAVE = 'jp_sugestoes';
-        const form = document.querySelector('.form');
-
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            const nova = {
-                id: Date.now(),
-                tipo: form.elements.tipo.value,
-                titulo: form.elements.titulo.value.trim(),
-                descricao: form.elements.descricao.value.trim(),
-                criadaEm: Date.now()
-            };
-
-            let salvas = [];
-            try { salvas = JSON.parse(localStorage.getItem(CHAVE)) || []; } catch (err) { }
-
-            salvas.push(nova);
-            localStorage.setItem(CHAVE, JSON.stringify(salvas));
-
-            // volta pro mural já na aba "Recentes"
-            window.location.href = 'sugestoes-comunidade.html?aba=recentes';
-        });
-    </script>
+    <p class="msg-api" id="msg-api" role="alert" hidden></p>
+    <script src="assets/js/api-sugestoes.js"></script>
+    <script src="assets/js/nova-sugestao.js"></script>
 
 </body>
 

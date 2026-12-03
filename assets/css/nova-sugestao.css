@@ -115,3 +115,27 @@ select.campo {
   font-size: 0.72rem;
   color: #444;
 }
+
+/* Mensagem de erro da API (aviso flutuante: não mexe no layout da tela) */
+.msg-api {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  z-index: 20;
+  max-width: min(92vw, 420px);
+  margin: 0;
+  padding: 10px 16px;
+  transform: translateX(-50%);
+  border: 1px solid #b3261d;
+  border-radius: 10px;
+  background: #fff;
+  color: #b3261d;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.msg-api[hidden] {
+  display: none;
+}
