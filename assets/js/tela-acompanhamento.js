@@ -17,6 +17,7 @@
 
   const API = window.JapassouApi;
   const CHAVE_TOKEN = "japassou:token";
+  const OSRM_URL = "https://router.project-osrm.org/route/v1/driving/";
 
   function lerToken() {
     try {
@@ -99,7 +100,8 @@
     const trajeto = comCoordenadas.map(function (p) {
       return [p.latitude, p.longitude];
     });
-    L.polyline(trajeto, { color: "#1f6fde", weight: 4, opacity: 0.8 }).addTo(mapa);
+    // Linha reta entre as paradas até o traçado pelas ruas chegar (ou se o serviço falhar).
+    const linha = L.polyline(trajeto, { color: "#1f6fde", weight: 4, opacity: 0.8, dashArray: "6 8" }).addTo(mapa);
 
     comCoordenadas.forEach(function (p, i) {
       let classe = "marcador";
@@ -127,6 +129,43 @@
     });
 
     mapa.fitBounds(trajeto, { padding: [30, 30], maxZoom: 16 });
+    seguirAsRuas(comCoordenadas, linha, mapa);
+  }
+
+  // Pede ao OSRM (roteamento gratuito sobre o OpenStreetMap) o caminho de carro
+  // passando pelas paradas, na ordem, e troca a linha reta pelo traçado das ruas.
+  // Se o serviço não responder, a linha reta tracejada continua no mapa.
+  async function seguirAsRuas(paradas, linha, mapa) {
+    if (paradas.length < 2) return;
+    const coordenadas = paradas
+      .map(function (p) {
+        return p.longitude + "," + p.latitude;
+      })
+      .join(";");
+    const url = OSRM_URL + coordenadas + "?overview=full&geometries=geojson";
+
+    const controle = new AbortController();
+    const limite = setTimeout(function () {
+      controle.abort();
+    }, 10000);
+    try {
+      const resposta = await fetch(url, { signal: controle.signal });
+      if (!resposta.ok) return;
+      const dados = await resposta.json();
+      const rota = dados && dados.routes && dados.routes[0];
+      if (!rota || !rota.geometry || !rota.geometry.coordinates.length) return;
+      linha.setLatLngs(
+        rota.geometry.coordinates.map(function (c) {
+          return [c[1], c[0]]; // GeoJSON vem como [longitude, latitude]
+        })
+      );
+      linha.setStyle({ dashArray: null });
+      mapa.fitBounds(linha.getBounds(), { padding: [30, 30], maxZoom: 16 });
+    } catch (e) {
+      /* sem rede ou serviço fora do ar: mantém a linha reta */
+    } finally {
+      clearTimeout(limite);
+    }
   }
 
   // ---------- Tela ----------
