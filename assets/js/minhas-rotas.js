@@ -1,8 +1,7 @@
-/* Rotina semanal do usuário; alterações ficam no navegador. */
+/* Rotina semanal do estudante, lida do back-end (GET /api/rotina-semanal). */
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "japassou:minha-rotina";
   const DIAS = [
     { id: "seg", nome: "Seg", nomeCompleto: "Segunda-Feira", rota: null, ponto: null },
     { id: "ter", nome: "Ter", nomeCompleto: "Terça-Feira", rota: null, ponto: null },
@@ -14,25 +13,11 @@
   ];
 
   const DIA_ATUAL = ["dom", "seg", "ter", "qua", "qui", "sex", "sab"][new Date().getDay()];
-  const ROTAS = window.JAPASSOU_ROTAS_IFBA || {};
+  const API = window.JapassouApi;
+  const msg = document.getElementById("msg-rotina");
 
   const ICONE_EDITAR = "assets/icon/SVGs/editar.svg";
   const ICONE_ADICIONAR = "assets/icon/SVGs/figma-adicionar.svg";
-
-  function lerRotina() {
-    try {
-      const salva = localStorage.getItem(STORAGE_KEY);
-      return salva ? JSON.parse(salva) : {};
-    } catch (_) {
-      return {};
-    }
-  }
-
-  function obterDia(dia, rotina) {
-    const salvo = rotina[dia.id];
-    if (!salvo) return dia;
-    return { ...dia, ...salvo };
-  }
 
   function criar(tag, classe, texto) {
     const elemento = document.createElement(tag);
@@ -47,14 +32,25 @@
     window.location.href = url.toString();
   }
 
-  function criarLinha(dia, rotina) {
-    const atual = obterDia(dia, rotina);
-    const temRota = Boolean(atual.rota && ROTAS[atual.rota]);
+  // registro = item de GET /api/rotina-semanal para o dia (ou undefined)
+  // "Ônibus 03 · 06:30" (nome da rota + horário previsto no ponto escolhido)
+  function rotuloDaRota(registro) {
+    return [registro.rotaNome, API.formatarHorario(registro.horarioPrevisto)].filter(Boolean).join(" · ");
+  }
+
+  function mostrarMensagem(texto) {
+    if (!msg) return;
+    msg.textContent = texto;
+    msg.hidden = !texto;
+  }
+
+  function criarLinha(dia, registro, semOnibus) {
+    const temRota = Boolean(registro);
     const item = criar("li", "rotina-dia");
     const nome = criar("p", "rotina-dia__nome", dia.nome);
     const informacao = criar("div", "rotina-dia__informacao");
-    const rota = criar("p", "rotina-dia__rota", temRota ? ROTAS[atual.rota].cardLabel : "");
-    const ponto = criar("p", "rotina-dia__ponto", temRota ? (atual.ponto || "Escolha o ponto de embarque") : (atual.semOnibus ? "Não pego ônibus" : "Escolha uma rota"));
+    const rota = criar("p", "rotina-dia__rota", temRota ? rotuloDaRota(registro) : "");
+    const ponto = criar("p", "rotina-dia__ponto", temRota ? registro.pontoNome : (semOnibus ? "Não pego ônibus" : "Escolha uma rota"));
     if (!temRota) ponto.classList.add("rotina-dia__ponto--livre");
     const ehHoje = dia.id === DIA_ATUAL;
     if (ehHoje) item.classList.add("rotina-dia--hoje");
@@ -77,7 +73,26 @@
   }
 
   const lista = document.getElementById("lista-rotina");
-  if (!lista) return;
-  const rotina = lerRotina();
-  DIAS.forEach(function (dia) { lista.appendChild(criarLinha(dia, rotina)); });
+  if (!lista || !API) return;
+
+  function desenhar(registros) {
+    const porDia = {};
+    registros.forEach(function (item) {
+      porDia[item.diaSemana] = item;
+    });
+    const semOnibus = API.lerDiasSemOnibus();
+    lista.replaceChildren();
+    DIAS.forEach(function (dia) {
+      const registro = porDia[API.DIAS_API[dia.id]];
+      lista.appendChild(criarLinha(dia, registro, semOnibus.indexOf(dia.id) !== -1));
+    });
+  }
+
+  // Mostra a lista vazia (todos os dias "livres") enquanto carrega ou se der erro.
+  desenhar([]);
+  API.listarRotina()
+    .then(desenhar)
+    .catch(function (erro) {
+      mostrarMensagem(API.textoDoErro(erro, "ver sua rotina"));
+    });
 })();
